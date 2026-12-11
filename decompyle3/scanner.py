@@ -21,11 +21,9 @@ scanner/ingestion module. From here we call various version-specific
 scanners, e.g. for Python 3.7 or 3.8.
 """
 
-import importlib
 from abc import ABC
 from array import array
 from collections import namedtuple
-from types import ModuleType
 from typing import Optional, Union
 
 import xdis
@@ -34,6 +32,7 @@ from xdis import (
     canonic_python_version,
     code2num,
     extended_arg_val,
+    get_opcode,
     instruction_size,
     next_offset,
 )
@@ -86,15 +85,11 @@ class Scanner(ABC):
         self.show_asm = show_asm
         self.is_pypy = is_pypy
 
-        # Temporary initialization.
-        self.opc = ModuleType("uninitialized")
-
         if version[:2] in PYTHON_VERSIONS:
-            v_str = f"""opcode_{version_tuple_to_str(version, start=0, end=2, delimiter="")}"""
-            module_name = f"xdis.opcodes.{v_str}"
-            if is_pypy:
-                module_name += "pypy"
-            self.opc = importlib.import_module(module_name)
+            implementation = (
+                PythonImplementation.PyPy if is_pypy else PythonImplementation.CPython
+            )
+            self.opc = get_opcode(version[:2], implementation)
         else:
             raise TypeError(
                 f"{version_tuple_to_str(version)} is not a Python version I know about"
