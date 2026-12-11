@@ -33,14 +33,13 @@ import sys
 from typing import Any, Dict, List, Set, Tuple
 
 import xdis
-
-# Get all the opcodes into globals
-import xdis.opcodes.opcode_37 as op3
 from xdis import Instruction, instruction_size, iscode
 from xdis.bytecode import _get_const_info
+from xdis.opcodes import opcode_37 as op3
 
 from decompyle3.scanner import Scanner, Token
 
+# Get all the opcodes into globals
 globals().update(op3.opmap)
 
 
