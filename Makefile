@@ -35,7 +35,7 @@ check-3.7 check-3.8: pytest
 check-3.9 check-3.10 check-3.11 check-3.12 check-3.13: pytest
 	$(MAKE) -C test check-bytecode-3.7
 
-check-3.9 check-3.10: pytest
+check-3.9 check-3.10 check-3.11 check-3.12 check-3.13 check-3.14: pytest
 
 #: Run working tests from Python 3.8
 check-3.8pypy:

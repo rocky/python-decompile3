@@ -1,4 +1,4 @@
-#  Copyright (c) 2021 by Rocky Bernstein
+#  Copyright (c) 2021, 2026 by Rocky Bernstein
 """
 Python PyPy 3.8 decompiler scanner.
 
@@ -6,10 +6,10 @@ Does some additional massaging of xdis-disassembled instructions to
 make things easier for decompilation.
 """
 
-import decompyle3.scanners.scanner38 as scan
-
 # bytecode verification, verify(), uses JUMP_OPS from here
-from xdis.opcodes import opcode_38pypy as opc
+from xdis.opcodes.opcode_3x import opcode_38pypy as opc
+
+import decompyle3.scanners.scanner38 as scan
 
 JUMP_OPs = opc.JUMP_OPS
 

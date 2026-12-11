@@ -1,4 +1,4 @@
-#  Copyright (c) 2015-2016, 2818-2025 by Rocky Bernstein
+#  Copyright (c) 2015-2016, 2818-2026 by Rocky Bernstein
 #  Copyright (c) 2005 by Dan Pascu <dan@windowmaker.org>
 #  Copyright (c) 2000-2002 by hartmut Goebel <h.goebel@crazy-compilers.com>
 #  Copyright (c) 1999 John Aycock
@@ -28,11 +28,11 @@ Second, we need structured instruction information for the
 (de)-parsing step. Python 3.4 and up provides this, but we still do
 want to run on earlier Python versions.
 """
+from __future__ import annotations
 
 import sys
 from collections import deque
 from py_compile import PyCompileError
-from typing import Optional
 
 from xdis import check_object_path, iscode, load_module
 
@@ -45,7 +45,7 @@ from decompyle3.semantics.pysource import (
 
 
 def disco_deparse(
-    version: Optional[tuple],
+    version: tuple | None,
     co,
     codename_map: dict,
     out,
@@ -83,7 +83,7 @@ def disco_deparse(
 
 
 def disco_deparse_loop(
-    version: Optional[tuple],
+    version: tuple | None,
     disasm,
     codename_map: dict,
     queue,
@@ -98,8 +98,7 @@ def disco_deparse_loop(
         skip_token_scan = False
         if co.co_name in codename_map:
             print(
-                "\n# %s line %d of %s"
-                % (co.co_name, co.co_firstlineno, co.co_filename),
+                f"\n# {co.co_name} line {co.co_firstlineno} of {co.co_filename}",
                 file=real_out,
             )
 
@@ -123,8 +122,6 @@ def disco_deparse_loop(
                 queue.append(t.pattr)
             elif iscode(t.attr):
                 queue.append(t.attr)
-            pass
-        pass
 
 
 def decompile_code_type(
@@ -189,7 +186,7 @@ def decompile_dict_comprehensions(
     showgrammar=PARSER_DEFAULT_DEBUG,
     start_offset: int = 0,
     stop_offset: int = -1,
-) -> Optional[bool]:
+) -> bool | None:
     """
     decompile all the dictionary-comprehension functions in a python byte-code
     file (.pyc)
@@ -217,7 +214,7 @@ def decompile_all_fragments(
     showgrammar=PARSER_DEFAULT_DEBUG,
     start_offset: int = 0,
     stop_offset: int = -1,
-) -> Optional[bool]:
+) -> bool | None:
     """
     decompile all comprehensions, generators, and lambda in a python byte-code
     file (.pyc)
@@ -251,7 +248,7 @@ def decompile_generators(
     showgrammar=PARSER_DEFAULT_DEBUG,
     start_offset: int = 0,
     stop_offset: int = -1,
-) -> Optional[bool]:
+) -> bool | None:
     """
     decompile all the generator functions in a python byte-code file (.pyc)
 
@@ -278,7 +275,7 @@ def decompile_lambda_fns(
     showgrammar=PARSER_DEFAULT_DEBUG,
     start_offset: int = 0,
     stop_offset: int = -1,
-) -> Optional[bool]:
+) -> bool | None:
     """
     decompile all the lambda functions in a python byte-code file (.pyc)
 
@@ -305,7 +302,7 @@ def decompile_list_comprehensions(
     showgrammar=PARSER_DEFAULT_DEBUG,
     start_offset: int = 0,
     stop_offset: int = -1,
-) -> Optional[bool]:
+) -> bool | None:
     """
     decompile all of the lambda functions in a python byte-code file (.pyc)
 
@@ -333,7 +330,7 @@ def decompile_set_comprehensions(
     showgrammar=PARSER_DEFAULT_DEBUG,
     start_offset: int = 0,
     stop_offset: int = -1,
-) -> Optional[bool]:
+) -> bool | None:
     """
     decompile all lambda functions in a python byte-code file (.pyc)
 
@@ -359,7 +356,7 @@ def _test() -> None:
         if argc == 1:
             fn = __file__
         else:
-            sys.stderr.write("usage: %s [-|CPython compiled file]\n" % __file__)
+            sys.stderr.write(f"usage: {__file__} [-|CPython compiled file]\n")
             sys.exit(2)
     else:
         fn = sys.argv[1]

@@ -1,4 +1,4 @@
-#  Copyright (c) 2019, 2021-2022 by Rocky Bernstein
+#  Copyright (c) 2019, 2021-2022, 2026 by Rocky Bernstein
 #
 #  This program is free software: you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -22,7 +22,7 @@ scanner routine for Python 3.7 and up.
 """
 
 # bytecode verification, verify(), uses JUMP_OPs from here
-from xdis.opcodes import opcode_38 as opc
+from xdis.opcodes.opcode_3x import opcode_38 as opc
 
 from decompyle3.scanners.scanner38 import Scanner38
 
@@ -33,9 +33,6 @@ JUMP_OPs = opc.JUMP_OPS
 class Scanner39(Scanner38):
     def __init__(self, show_asm=None):
         Scanner38.__init__(self, (3, 9), show_asm)
-        return
-
-    pass
 
 
 if __name__ == "__main__":

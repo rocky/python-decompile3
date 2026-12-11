@@ -35,7 +35,7 @@ from typing import Any, Dict, List, Set, Tuple
 import xdis
 
 # Get all the opcodes into globals
-import xdis.opcodes.opcode_37 as op3
+import xdis.opcodes.opcode_3x.opcode_37 as op3
 from xdis import Instruction, instruction_size, iscode
 from xdis.bytecode import _get_const_info
 

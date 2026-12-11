@@ -25,7 +25,7 @@ scanner routine for Python 3.
 from typing import Tuple
 
 # bytecode verification, verify(), uses JUMP_OPs from here
-from xdis.opcodes import opcode_37 as opc
+from xdis.opcodes.opcode_3x import opcode_37 as opc
 
 from decompyle3.scanners.scanner37base import Scanner37Base
 
