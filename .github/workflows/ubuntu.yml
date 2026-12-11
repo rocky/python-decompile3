@@ -2,20 +2,20 @@ name: decompyle3 (ubuntu)
 
 on:
   push:
-    branches: [ master, python-3.7-to-3.10 ]
+    branches: [master]
   pull_request:
-    branches: [ master, python-3.7-to-3.10 ]
+    branches: [master]
 
 jobs:
   build-master:
     if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         ref: master
     - name: Set up Python 3.13
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: 3.13
     - name: Install dependencies
@@ -37,7 +37,7 @@ jobs:
       with:
         ref: python-3.7-to-3.10
     - name: Set up Python 3.8
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: 3.8
     - name: Install dependencies
