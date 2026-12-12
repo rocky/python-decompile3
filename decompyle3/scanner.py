@@ -1,4 +1,4 @@
-#  Copyright (c) 2016, 2018-2021, 2024-2025 by Rocky Bernstein
+#  Copyright (c) 2016, 2018-2021, 2024-2026 by Rocky Bernstein
 #  Copyright (c) 2005 by Dan Pascu <dan@windowmaker.org>
 #  Copyright (c) 2000-2002 by hartmut Goebel <h.goebel@crazy-compilers.com>
 #  Copyright (c) 1999 John Aycock
@@ -21,12 +21,13 @@ scanner/ingestion module. From here we call various version-specific
 scanners, e.g. for Python 3.7 or 3.8.
 """
 
+from __future__ import annotations
+
 import importlib
 from abc import ABC
 from array import array
 from collections import namedtuple
 from types import ModuleType
-from typing import Optional, Union
 
 import xdis
 from xdis import (
@@ -49,10 +50,10 @@ from decompyle3.scanners.tok import Token
 # Note: these all have to be tuples
 PYTHON_VERSIONS = frozenset(((3, 7), (3, 8)))
 
-CANONIC2VERSION = dict(
-    (canonic_python_version[version_tuple_to_str(python_version)], python_version)
+CANONIC2VERSION = {
+    canonic_python_version[version_tuple_to_str(python_version)]: python_version
     for python_version in PYTHON_VERSIONS
-)
+}
 
 L65536 = 65536
 
@@ -91,7 +92,11 @@ class Scanner(ABC):
 
         if version[:2] in PYTHON_VERSIONS:
             v_str = f"""opcode_{version_tuple_to_str(version, start=0, end=2, delimiter="")}"""
-            module_name = f"xdis.opcodes.{v_str}"
+            module_name = (
+                f"xdis.opcodes.opcode_pypy.{v_str}"
+                if is_pypy
+                else f"xdis.opcodes.opcode_3x.{v_str}"
+            )
             if is_pypy:
                 module_name += "pypy"
             self.opc = importlib.import_module(module_name)
@@ -194,7 +199,7 @@ class Scanner(ABC):
             return False
         return offset < self.get_target(offset)
 
-    def ingest(self, co, classname=None, code_objects={}, show_asm=None):
+    def ingest(self, co, classname=None, code_objects=None, show_asm=None):
         """
         Code to tokenize disassembly. Subclasses must implement this.
         """
@@ -297,7 +302,7 @@ class Scanner(ABC):
 
     def last_instr(
         self, start: int, end: int, instr, target=None, exact=True
-    ) -> Optional[int]:
+    ) -> int | None:
         """
         Find the last <instr> in the block from start to end.
         <instr> is any python bytecode instruction or a list of opcodes
@@ -343,12 +348,7 @@ class Scanner(ABC):
                         if new_distance <= current_distance:
                             current_distance = new_distance
                             result_offset = offset
-                            pass
-                        pass
-                    pass
-                pass
             extended_arg = 0
-            pass
         return result_offset
 
     def inst_matches(self, start, end, instr, target=None, include_beyond_target=False):
@@ -373,16 +373,10 @@ class Scanner(ABC):
                     result.append(inst.offset)
                 else:
                     t = self.get_target(inst.offset)
-                    if include_beyond_target and t >= target:
+                    if include_beyond_target and t >= target or t == target:
                         result.append(inst.offset)
-                    elif t == target:
-                        result.append(inst.offset)
-                        pass
-                    pass
-                pass
             if isinstance(inst.offset, int) and inst.offset >= end:
                 break
-            pass
 
         # FIXME: put in a test
         # check = self.all_instr(start, end, instr, target, include_beyond_target)
@@ -430,11 +424,7 @@ class Scanner(ABC):
                         result.append(offset)
                     elif t == target:
                         result.append(offset)
-                        pass
-                    pass
-                pass
             extended_arg = 0
-            pass
 
         return result
 
@@ -506,7 +496,7 @@ class Scanner(ABC):
         for i in ifs:
             # For each offset, if line number of current and next op
             # is the same
-            if self.lines[i].l_no == self.lines[i + 3].l_no:
+            if self.lines[i].l_no == self.lines[i + 3].l_no:  # noqa: SIM102
                 # Skip last op on line if it is some sort of POP_JUMP.
                 if self.code[self.prev[self.lines[i].next]] in (
                     self.opc.PJIT,
@@ -530,9 +520,7 @@ class Scanner(ABC):
         return self.Token
 
 
-def get_scanner(
-    version: Union[str, tuple], python_implementation, show_asm=None
-) -> Scanner:
+def get_scanner(version: str | tuple, python_implementation, show_asm=None) -> Scanner:
     # If version is a string, turn that into the corresponding float.
     if isinstance(version, str):
         if version not in canonic_python_version:

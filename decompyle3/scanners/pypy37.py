@@ -6,10 +6,10 @@ Does some additional massaging of xdis-disassembled instructions to
 make things easier for decompilation.
 """
 
-import decompyle3.scanners.scanner37 as scan
-
 # bytecode verification, verify(), uses JUMP_OPS from here
-from xdis.opcodes import opcode_37pypy as opc  # is this right?
+from xdis.opcodes.opcode_pypy import opcode_37pypy as opc  # is this right?
+
+import decompyle3.scanners.scanner37 as scan
 
 JUMP_OPs = opc.JUMP_OPS
 

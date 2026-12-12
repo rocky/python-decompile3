@@ -1,4 +1,4 @@
-#  Copyright (c) 2015-2016, 2018-2020, 2025 by Rocky Bernstein
+#  Copyright (c) 2015-2016, 2018-2020, 2025-2026 by Rocky Bernstein
 #
 #  This program is free software: you can redistribute it and/or modify
 #  it under the terms of the GNU General Public License as published by
@@ -29,12 +29,12 @@ from xdis import (
 def line_number_mapping(pyc_filename, src_filename):
     (
         version,
-        timestamp,
-        magic_int,
+        _timestamp,
+        _magic_int,
         code1,
         python_implementation,
-        source_size,
-        sip_hash,
+        _source_size,
+        _sip_hash,
         _,
     ) = load_module(pyc_filename)
     try:
@@ -65,7 +65,7 @@ def number_loop(queue, mappings, opc):
         bytecode1 = Bytecode(code1, opc)
         bytecode2 = Bytecode(code2, opc)
         instr2s = bytecode2.get_instructions(code2)
-        seen = set([code1.co_name])
+        seen = {code1.co_name}
         for instr in bytecode1.get_instructions(code1):
             next_code1 = None
             if iscode(instr.argval):
@@ -77,17 +77,11 @@ def number_loop(queue, mappings, opc):
                         instr2 = next(instr2s)
                         if iscode(instr2.argval):
                             next_code2 = instr2.argval
-                            pass
                     except StopIteration:
                         break
-                    pass
                 if next_code2:
                     assert next_code1.co_name == next_code2.co_name
                     if next_code1.co_name not in seen:
                         seen.add(next_code1.co_name)
                         queue.append(next_code1)
                         queue.append(next_code2)
-                        pass
-                    pass
-            pass
-        pass

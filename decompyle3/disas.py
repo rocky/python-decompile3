@@ -1,4 +1,4 @@
-#  Copyright (c) 2015-2016, 2818-2020, 2024-2025 by Rocky Bernstein
+#  Copyright (c) 2015-2016, 2818-2020, 2024-2026 by Rocky Bernstein
 #  Copyright (c) 2005 by Dan Pascu <dan@windowmaker.org>
 #  Copyright (c) 2000-2002 by hartmut Goebel <h.goebel@crazy-compilers.com>
 #  Copyright (c) 1999 John Aycock
@@ -61,19 +61,16 @@ def disco_loop(disasm, queue, real_out):
         co = queue.popleft()
         if co.co_name != "<module>":
             print(
-                "\n# %s line %d of %s"
-                % (co.co_name, co.co_firstlineno, co.co_filename),
+                f"\n# {co.co_name} line {co.co_firstlineno} of {co.co_filename}",
                 file=real_out,
             )
-        tokens, customize = disasm(co)
+        tokens, _customize = disasm(co)
         for t in tokens:
             if iscode(t.pattr):
                 queue.append(t.pattr)
             elif iscode(t.attr):
                 queue.append(t.attr)
             print(t, file=real_out)
-            pass
-        pass
 
 
 # def disassemble_fp(fp, outstream=None):
@@ -100,12 +97,12 @@ def disassemble_file(filename: str, outstream=None) -> None:
     filename = check_object_path(filename)
     (
         version,
-        timestamp,
-        magic_int,
+        _timestamp,
+        _magic_int,
         co,
         python_implementation,
-        source_size,
-        sip_hash,
+        _source_size,
+        _sip_hash,
         _,
     ) = load_module(filename)
     if isinstance(co, list):
